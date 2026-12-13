@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --color-paper: #fafaf7;
+  --color-ink: #17201c;
+  --color-muted: #56635d;
+  --color-line: #dcded6;
+  --color-accent: #0f6b4f;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink leading-relaxed antialiased; overflow-wrap: break-word; }
+  a { @apply text-accent underline underline-offset-4; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
+}

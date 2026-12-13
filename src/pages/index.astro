@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { cv } from '../data/cv';
+
+const projects = await getCollection('projects');
+const history = [
+  { heading: 'Experience', items: cv.experience },
+  { heading: 'Education', items: cv.education.map((e) => ({ ...e, points: [] as string[], tech: '' })) },
+];
+const h2 = 'mb-4 border-b border-line pb-2 text-sm font-semibold text-muted';
+---
+<Layout title={`${cv.name} — ${cv.role}`} description={cv.summary}>
+  <header>
+    <h1 class="text-4xl font-bold">{cv.name}</h1>
+    <p class="mt-1 text-xl text-accent">{cv.role}</p>
+    <p class="mt-1 text-muted">{cv.location}</p>
+    <p class="mt-4 text-muted">{cv.summary}</p>
+    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+      {cv.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </header>
+
+  <section class="mt-12">
+    <h2 class={h2}>Skills</h2>
+    <div class="space-y-3">
+      {cv.skills.map(({ group, items }) => (
+        <div>
+          <h3 class="mb-1.5 font-semibold">{group}</h3>
+          <ul class="flex flex-wrap gap-2">
+            {items.map((s) => <li class="rounded border border-line px-2.5 py-1 text-sm">{s}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {projects.length > 0 && (
+    <section class="mt-12">
+      <h2 class={h2}>Projects</h2>
+      <ul class="space-y-3">
+        {projects.map((p) => (
+          <li>
+            <a href={`/projects/${p.id}/`} class="block rounded-lg border border-line p-4 text-ink no-underline hover:border-accent">
+              <h3 class="font-semibold text-accent">{p.data.title}</h3>
+              <p class="mt-1 text-muted">{p.data.summary}</p>
+              {p.data.tech.length > 0 && <p class="mt-2 text-sm text-muted">{p.data.tech.join(' · ')}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {history.map(({ heading, items }) => (
+    <section class="mt-12">
+      <h2 class={h2}>{heading}</h2>
+      <ul class="space-y-5">
+        {items.map((e) => (
+          <li>
+            <h3 class="font-semibold">{e.title}</h3>
+            <p class="text-muted">{e.place} · {e.period}</p>
+            {e.points.length > 0 && (
+              <ul class="mt-1 list-disc pl-5">{e.points.map((pt) => <li>{pt}</li>)}</ul>
+            )}
+            {e.tech && <p class="mt-2 text-sm text-muted">Tech: {e.tech}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="mt-12">
+    <h2 class={h2}>Certifications &amp; Courses</h2>
+    <ul class="space-y-3">
+      {cv.certifications.map((c) => (
+        <li>
+          <h3 class="font-semibold">{c.title}</h3>
+          <p class="text-muted">{c.provider} · Issued {c.issued} · Certificate {c.id}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>

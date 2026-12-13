@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { cv } from '../../data/cv';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, summary, tech, repo, demo } = project.data;
+const { Content } = await render(project);
+---
+<Layout title={`${title} — ${cv.name}`} description={summary}>
+  <nav><a href="/">← Back to CV</a></nav>
+  <h1 class="mt-8 text-3xl font-bold">{title}</h1>
+  <p class="mt-2 text-muted">{summary}</p>
+  {tech.length > 0 && <p class="mt-2 text-sm text-muted">{tech.join(' · ')}</p>}
+  {(repo || demo) && (
+    <p class="mt-4 flex gap-5">
+      {repo && <a href={repo}>Code</a>}
+      {demo && <a href={demo}>Demo</a>}
+    </p>
+  )}
+  <article class="mt-8 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:p-4">
+    <Content />
+  </article>
+</Layout>
