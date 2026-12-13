@@ -1,0 +1,8 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { cv } from '../data/cv';
+---
+<Layout title={`Page not found — ${cv.name}`} description="Page not found">
+  <h1 class="text-3xl font-bold">Page not found</h1>
+  <p class="mt-4"><a href="/">← Back to CV</a></p>
+</Layout>
