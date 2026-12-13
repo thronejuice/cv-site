@@ -2,49 +2,61 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { cv } from '../data/cv';
+import { periodSpan } from '../lib/timeline';
 
 const projects = await getCollection('projects');
-const history = [
-  { heading: 'Experience', items: cv.experience },
-  { heading: 'Education', items: cv.education.map((e) => ({ ...e, points: [] as string[], tech: '' })) },
-];
-const h2 = 'mb-4 border-b border-line pb-2 text-sm font-semibold text-muted';
+// สีผูกกับลำดับงาน ใช้ทั้งแถบเส้นเวลาและขอบรายการประสบการณ์
+const tones = ['#0b7a75', '#e8a33d', '#2b59c3', '#14213d', '#7b8ca3', '#b5552f'];
+const jobs = cv.experience.map((job, i) => ({ ...job, ...periodSpan(job.period), id: `job-${i}`, tone: tones[i % tones.length] }));
+const firstYear = Math.min(...jobs.map((j) => j.startYear));
+const h2 = 'mt-14 mb-5 text-3xl font-bold';
+const card = 'rounded-md border border-line bg-white p-4';
 ---
 <Layout title={`${cv.name} — ${cv.role}`} description={cv.summary}>
   <header>
-    <h1 class="text-4xl font-bold">{cv.name}</h1>
-    <p class="mt-1 text-xl text-accent">{cv.role}</p>
-    <p class="mt-1 text-muted">{cv.location}</p>
-    <p class="mt-4 text-muted">{cv.summary}</p>
-    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+    <h1 class="text-5xl font-bold sm:text-7xl">{cv.name}</h1>
+    <p class="mt-2 text-lg font-medium text-accent">{cv.role}, {cv.location}</p>
+    <p class="mt-4 max-w-[66ch]">{cv.summary}</p>
+    <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
       {cv.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </header>
 
-  <section class="mt-12">
-    <h2 class={h2}>Skills</h2>
-    <div class="space-y-3">
-      {cv.skills.map(({ group, items }) => (
-        <div>
-          <h3 class="mb-1.5 font-semibold">{group}</h3>
-          <ul class="flex flex-wrap gap-2">
-            {items.map((s) => <li class="rounded border border-line px-2.5 py-1 text-sm">{s}</li>)}
-          </ul>
-        </div>
+  <nav class="mt-10" aria-label="Career timeline">
+    <ol class="flex h-13 gap-[3px]">
+      {[...jobs].reverse().map((j) => (
+        <li class="min-w-3" style={`flex: ${j.months}`}>
+          <a href={`#${j.id}`} class="block h-full rounded-sm" style={`background: ${j.tone}`} title={`${j.place}, ${j.period}`} aria-label={`${j.place}, ${j.period}`}></a>
+        </li>
       ))}
-    </div>
+    </ol>
+    <p class="mt-1.5 flex justify-between gap-3 text-sm text-muted">
+      <span>{firstYear}</span><span class="text-center">Width shows time at each company</span><span>Now</span>
+    </p>
+  </nav>
+
+  <section>
+    <h2 class={h2}>Experience</h2>
+    {jobs.map((j) => (
+      <article id={j.id} class="mb-8 scroll-mt-4 border-l-6 pl-5" style={`border-color: ${j.tone}`}>
+        <h3 class="text-xl font-semibold">{j.place}</h3>
+        <p class="text-muted">{j.title}, {j.period}</p>
+        <ul class="mt-2 max-w-[68ch] list-disc space-y-1 pl-5">{j.points.map((pt) => <li>{pt}</li>)}</ul>
+        <p class="mt-2 text-sm text-muted">{j.tech}</p>
+      </article>
+    ))}
   </section>
 
   {projects.length > 0 && (
-    <section class="mt-12">
+    <section>
       <h2 class={h2}>Projects</h2>
-      <ul class="space-y-3">
+      <ul class="grid gap-5 sm:grid-cols-2">
         {projects.map((p) => (
           <li>
-            <a href={`/projects/${p.id}/`} class="block rounded-lg border border-line p-4 text-ink no-underline hover:border-accent">
+            <a href={`/projects/${p.id}/`} class={`${card} block h-full text-ink no-underline hover:border-accent`}>
               <h3 class="font-semibold text-accent">{p.data.title}</h3>
-              <p class="mt-1 text-muted">{p.data.summary}</p>
-              {p.data.tech.length > 0 && <p class="mt-2 text-sm text-muted">{p.data.tech.join(' · ')}</p>}
+              <p class="mt-1">{p.data.summary}</p>
+              {p.data.tech.length > 0 && <p class="mt-2 text-sm text-muted">{p.data.tech.join(', ')}</p>}
             </a>
           </li>
         ))}
@@ -52,33 +64,31 @@ const h2 = 'mb-4 border-b border-line pb-2 text-sm font-semibold text-muted';
     </section>
   )}
 
-  {history.map(({ heading, items }) => (
-    <section class="mt-12">
-      <h2 class={h2}>{heading}</h2>
-      <ul class="space-y-5">
-        {items.map((e) => (
-          <li>
-            <h3 class="font-semibold">{e.title}</h3>
-            <p class="text-muted">{e.place} · {e.period}</p>
-            {e.points.length > 0 && (
-              <ul class="mt-1 list-disc pl-5">{e.points.map((pt) => <li>{pt}</li>)}</ul>
-            )}
-            {e.tech && <p class="mt-2 text-sm text-muted">Tech: {e.tech}</p>}
-          </li>
+  <section>
+    <h2 class={h2}>Skills</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      {cv.skills.map(({ group, items }) => (
+        <div>
+          <h3 class="font-semibold">{group}</h3>
+          <p>{items.join(', ')}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class={h2}>Education and certificates</h2>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <ul class="space-y-3">
+        {cv.education.map((x) => (
+          <li><h3 class="font-semibold">{x.title}</h3><p class="text-muted">{x.place}, {x.period}</p></li>
         ))}
       </ul>
-    </section>
-  ))}
-
-  <section class="mt-12">
-    <h2 class={h2}>Certifications &amp; Courses</h2>
-    <ul class="space-y-3">
-      {cv.certifications.map((c) => (
-        <li>
-          <h3 class="font-semibold">{c.title}</h3>
-          <p class="text-muted">{c.provider} · Issued {c.issued} · Certificate {c.id}</p>
-        </li>
-      ))}
-    </ul>
+      <ul class="space-y-3">
+        {cv.certifications.map((c) => (
+          <li><h3 class="font-semibold">{c.title}</h3><p class="text-muted">{c.provider}, {c.issued}, certificate {c.id}</p></li>
+        ))}
+      </ul>
+    </div>
   </section>
 </Layout>

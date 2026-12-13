@@ -1,16 +1,23 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans-condensed/600.css";
+@import "@fontsource/ibm-plex-sans-condensed/700.css";
 
 @theme {
-  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
-  --color-paper: #fafaf7;
-  --color-ink: #17201c;
-  --color-muted: #56635d;
-  --color-line: #dcded6;
-  --color-accent: #0f6b4f;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --color-paper: #f4f7f8;
+  --color-ink: #14213d;
+  --color-muted: #52607a;
+  --color-line: #d5dce2;
+  --color-accent: #0b6b66;
 }
 
 @layer base {
   body { @apply bg-paper text-ink leading-relaxed antialiased; overflow-wrap: break-word; }
   a { @apply text-accent underline underline-offset-4; }
+  h1, h2 { @apply font-display leading-tight; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
 }
